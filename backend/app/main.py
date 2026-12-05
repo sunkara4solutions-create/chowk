@@ -113,6 +113,14 @@ def privacy_policy():
 <h2>4. Data Retention</h2>
 <p>Your data is retained while your account is active. You can delete your account at any time from the app (Profile → Delete Account), which permanently removes all your data within 24 hours.</p>
 
+<h2 id="delete-account">Delete Your Chowk Account</h2>
+<p>You can request deletion of your Chowk account and all associated data in either of these ways:</p>
+<ul>
+  <li><strong>In the app:</strong> open Chowk → Profile → Delete Account.</li>
+  <li><strong>Without the app:</strong> email <a href="mailto:balamurali999cl@gmail.com?subject=Chowk%20account%20deletion">balamurali999cl@gmail.com</a> with the subject "Chowk account deletion" and your registered phone number.</li>
+</ul>
+<p>We delete your profile, phone number, location, job history and notifications within 7 days of a request. We do not retain any of this data after deletion.</p>
+
 <h2>5. Your Rights</h2>
 <ul>
   <li>Access or correct your data via the Profile screen.</li>

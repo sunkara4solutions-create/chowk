@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Switch, TouchableOpacity, Alert, TextInput, Modal, Platform, StatusBar } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Switch, TouchableOpacity, Alert, TextInput, Modal, Platform, StatusBar, Image } from 'react-native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { getWorkerMe, updateWorkerMe, updateWorkerLocation, deleteAccount } from '../../lib/api';
 import { useAuthStore } from '../../store/auth';
-import { COLORS, SKILLS, SKILL_LABELS, ADMIN_PHONE } from '../../lib/config';
+import { COLORS, SKILLS, SKILL_LABELS, ADMIN_PHONE, API_URL } from '../../lib/config';
+import { getToken } from '../../lib/storage';
 import type { Worker } from '../../lib/types';
 
 export default function WorkerProfile() {
@@ -15,6 +16,8 @@ export default function WorkerProfile() {
   const [editModal, setEditModal] = useState(false);
   const [form, setForm] = useState({ name: '', city: '', daily_rate: '', experience: '' });
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [showPass, setShowPass] = useState(false);
+  const { data: authToken } = useQuery({ queryKey: ['auth-token'], queryFn: getToken });
 
   const { data: worker } = useQuery<Worker>({
     queryKey: ['worker-me'],
@@ -176,6 +179,21 @@ export default function WorkerProfile() {
         )}
       </View>
 
+      <TouchableOpacity style={styles.passBtn} onPress={() => setShowPass(v => !v)}>
+        <Ionicons name="qr-code-outline" size={18} color={COLORS.secondary} />
+        <Text style={styles.passBtnText}>{showPass ? 'Hide gate pass' : 'Show my gate pass QR'}</Text>
+      </TouchableOpacity>
+      {showPass && authToken && (
+        <View style={styles.passCard}>
+          <Image
+            source={{ uri: `${API_URL}/mobile/worker/qr.png`, headers: { Authorization: `Bearer ${authToken}` } }}
+            style={styles.passQr}
+          />
+          <Text style={styles.passName}>{worker?.name}</Text>
+          <Text style={styles.passHint}>Show this at the company gate to check in and out</Text>
+        </View>
+      )}
+
       <TouchableOpacity style={styles.editBtn} onPress={handleEditOpen}>
         <Ionicons name="pencil-outline" size={16} color="#fff" />
         <Text style={styles.editBtnText}>Edit Profile</Text>
@@ -290,6 +308,12 @@ const styles = StyleSheet.create({
   detailValue: { fontSize: 14, fontWeight: '600', color: COLORS.textPrimary, marginTop: 1 },
   editBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: COLORS.primary, marginHorizontal: 16, marginTop: 8, marginBottom: 8, borderRadius: 12, padding: 14 },
   editBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  passBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, marginHorizontal: 16, marginBottom: 8, borderRadius: 12, padding: 14 },
+  passBtnText: { color: COLORS.secondary, fontWeight: '700', fontSize: 15 },
+  passCard: { alignItems: 'center', backgroundColor: '#fff', marginHorizontal: 16, marginBottom: 12, borderRadius: 16, padding: 20, borderWidth: 2, borderColor: COLORS.primary },
+  passQr: { width: 240, height: 240 },
+  passName: { fontSize: 18, fontWeight: '800', color: COLORS.textPrimary, marginTop: 8 },
+  passHint: { fontSize: 12, color: COLORS.textSecondary, marginTop: 4, textAlign: 'center' },
   adminBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: COLORS.primary + '15', marginHorizontal: 16, marginBottom: 8, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: COLORS.primary + '40' },
   adminBtnText: { color: COLORS.primary, fontWeight: '700', fontSize: 15 },
   logoutBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginHorizontal: 16, marginTop: 4, padding: 14 },

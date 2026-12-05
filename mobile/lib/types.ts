@@ -106,3 +106,70 @@ export interface IndividualJobDetail extends IndividualJob {
   bids: Bid[];
   is_poster: boolean;
 }
+
+export interface ShiftAllocation {
+  allocation_id: string;
+  contractor_id: string;
+  contractor_name: string;
+  contractor_phone: string;
+  job_id: string;
+  count: number;
+  assigned: number;
+  present: number;
+}
+
+export interface ShiftSummary {
+  demand_id: string;
+  shift_date: string;
+  shift_name: string;
+  start_time: string;
+  end_time: string;
+  skill: string;
+  required_count: number;
+  rate: number;
+  location: string;
+  notes?: string | null;
+  status: 'open' | 'cancelled';
+  allocations: ShiftAllocation[];
+  allocated: number;
+  assigned: number;
+  present: number;
+  checked_out: number;
+}
+
+export interface CompanyDashboard {
+  date: string;
+  company: string;
+  shifts: ShiftSummary[];
+  totals: { required: number; allocated: number; assigned: number; present: number; unrostered: number };
+}
+
+export interface AttendanceRow {
+  attendance_id: string;
+  worker_id: string;
+  worker_name: string;
+  worker_phone: string;
+  contractor_name: string | null;
+  shift_name: string | null;
+  shift_date: string;
+  check_in_at: string;
+  check_out_at: string | null;
+  hours: number | null;
+  rostered: boolean;
+}
+
+export interface CompanyContractor {
+  contractor_id: string;
+  name: string;
+  phone: string;
+  company_name?: string | null;
+  city: string;
+}
+
+export interface RosterWorker {
+  worker_id: string;
+  name: string;
+  phone: string;
+  skills: string[];
+  has_app: boolean;
+}

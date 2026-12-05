@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "Chowk"
     APP_ENV: str = "development"
     FRONTEND_URL: str = "http://localhost:3000"
+    PUBLIC_API_URL: str = "https://chowk.yourstockpicker.com"  # base for links opened in a browser (CSV, QR cards)
 
     ANTHROPIC_API_KEY: str = ""
 

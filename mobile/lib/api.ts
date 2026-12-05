@@ -179,3 +179,48 @@ export const leaveReview = (job_id: string, rating: number, comment?: string) =>
 
 export const getWorkerReviews = (worker_id: string) =>
   api.get(`/mobile/individual/workers/${worker_id}/reviews`);
+
+// Company shift staffing (company account)
+export const getCompanyMe = () => api.get('/mobile/company/me');
+export const getCompanyContractors = () => api.get('/mobile/company/contractors');
+export const linkCompanyContractor = (phone: string) => api.post('/mobile/company/contractors', { phone });
+export const unlinkCompanyContractor = (contractor_id: string) =>
+  api.delete(`/mobile/company/contractors/${contractor_id}`);
+
+export const getCompanyDashboard = (date: string) => api.get('/mobile/company/dashboard', { params: { date } });
+export const createShift = (data: {
+  shift_date: string;
+  shift_name: string;
+  start_time: string;
+  end_time: string;
+  skill: string;
+  required_count: number;
+  rate: number;
+  location: string;
+  notes?: string;
+  allocations: { contractor_id: string; count: number }[];
+}) => api.post('/mobile/company/shifts', data);
+export const updateShiftAllocations = (demand_id: string, allocations: { contractor_id: string; count: number }[]) =>
+  api.put(`/mobile/company/shifts/${demand_id}/allocations`, allocations);
+export const cancelShift = (demand_id: string) => api.post(`/mobile/company/shifts/${demand_id}/cancel`);
+export const copyShifts = (from_date: string, to_date: string) =>
+  api.post('/mobile/company/shifts/copy', { from_date, to_date });
+
+export const scanAttendance = (data: { qr?: string; phone?: string }) =>
+  api.post('/mobile/company/attendance/scan', data);
+export const getCompanyAttendance = (date: string) => api.get('/mobile/company/attendance', { params: { date } });
+export const getAttendanceReport = (start: string, end: string) =>
+  api.get('/mobile/company/report', { params: { start, end } });
+export const getAttendanceExportLink = (start: string, end: string) =>
+  api.get('/mobile/company/report/export-link', { params: { start, end } });
+
+// Labour contractor crew
+export const getRoster = () => api.get('/mobile/contractor/roster');
+export const addToRoster = (data: { name: string; phone: string; skill?: string }) =>
+  api.post('/mobile/contractor/roster', data);
+export const removeFromRoster = (worker_id: string) => api.delete(`/mobile/contractor/roster/${worker_id}`);
+export const getRosterCardsLink = () => api.get('/mobile/contractor/roster/cards-link');
+export const assignWorkers = (job_id: string, worker_ids: string[]) =>
+  api.post(`/mobile/contractor/jobs/${job_id}/assign`, { worker_ids });
+export const unassignWorker = (job_id: string, worker_id: string) =>
+  api.post(`/mobile/contractor/jobs/${job_id}/unassign/${worker_id}`);

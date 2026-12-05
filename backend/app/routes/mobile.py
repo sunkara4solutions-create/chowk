@@ -476,6 +476,30 @@ async def aadhaar_complete(
     return {"verified": True, "aadhaar_last4": last4, "message": "Aadhaar verified successfully"}
 
 
+def _delete_contractor_company_data(db: Session, contractor) -> None:
+    """Removes shift-staffing rows that reference this contractor (as company owner or supplier)."""
+    from app.models import (
+        Attendance, Company, CompanyContractor, ContractorWorker, ShiftAllocation, ShiftDemand,
+    )
+    cid = contractor.contractor_id
+    company = db.query(Company).filter(Company.owner_contractor_id == cid).first()
+    if company:
+        demand_ids = [d.demand_id for d in db.query(ShiftDemand).filter(ShiftDemand.company_id == company.company_id).all()]
+        db.query(Attendance).filter(Attendance.company_id == company.company_id).delete()
+        if demand_ids:
+            for alloc in db.query(ShiftAllocation).filter(ShiftAllocation.demand_id.in_(demand_ids)).all():
+                alloc.job.status = JobStatus.cancelled
+            db.query(ShiftAllocation).filter(ShiftAllocation.demand_id.in_(demand_ids)).delete(synchronize_session=False)
+        db.query(ShiftDemand).filter(ShiftDemand.company_id == company.company_id).delete()
+        db.query(CompanyContractor).filter(CompanyContractor.company_id == company.company_id).delete()
+        db.delete(company)
+    db.query(Attendance).filter(Attendance.contractor_id == cid).update({Attendance.contractor_id: None})
+    db.query(ShiftAllocation).filter(ShiftAllocation.contractor_id == cid).delete()
+    db.query(CompanyContractor).filter(CompanyContractor.contractor_id == cid).delete()
+    db.query(ContractorWorker).filter(ContractorWorker.contractor_id == cid).delete()
+    db.flush()
+
+
 @router.delete("/account", status_code=200)
 def delete_account(
     db: Session = Depends(get_db),
@@ -487,13 +511,17 @@ def delete_account(
     if role == "worker":
         worker = db.query(Worker).filter(Worker.phone == phone).first()
         if worker:
+            from app.models import Attendance, ContractorWorker
             db.query(Notification).filter(Notification.worker_id == worker.worker_id).delete()
             db.query(Application).filter(Application.worker_id == worker.worker_id).delete()
+            db.query(Attendance).filter(Attendance.worker_id == worker.worker_id).delete()
+            db.query(ContractorWorker).filter(ContractorWorker.worker_id == worker.worker_id).delete()
             db.delete(worker)
     elif role == "contractor":
         from app.models import Contractor
         contractor = db.query(Contractor).filter(Contractor.phone == phone).first()
         if contractor:
+            _delete_contractor_company_data(db, contractor)
             for job in db.query(Job).filter(Job.contractor_id == contractor.contractor_id).all():
                 db.query(Notification).filter(Notification.job_id == job.job_id).delete()
                 db.query(Application).filter(Application.job_id == job.job_id).delete()

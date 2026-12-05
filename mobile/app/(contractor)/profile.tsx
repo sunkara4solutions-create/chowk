@@ -161,6 +161,11 @@ export default function ContractorProfileScreen() {
         <Text style={styles.editBtnText}>Edit Profile</Text>
       </TouchableOpacity>
 
+      <TouchableOpacity style={styles.adminBtn} onPress={() => router.push('/(contractor)/roster')}>
+        <Ionicons name="people-outline" size={16} color={COLORS.primary} />
+        <Text style={styles.adminBtnText}>My Crew & QR Gate Passes</Text>
+      </TouchableOpacity>
+
       {profile?.phone === ADMIN_PHONE && (
         <TouchableOpacity style={styles.adminBtn} onPress={() => router.push('/admin')}>
           <Ionicons name="shield-checkmark-outline" size={16} color={COLORS.primary} />

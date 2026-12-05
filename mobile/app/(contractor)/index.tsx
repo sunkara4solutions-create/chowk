@@ -6,10 +6,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { getContractorJobs, getContractorMe } from '../../lib/api';
 import { COLORS, SKILL_LABELS } from '../../lib/config';
 import type { Job, ContractorProfile } from '../../lib/types';
+import { useCompany } from '../../lib/useCompany';
+import CompanyDashboard from '../../components/CompanyDashboard';
 
 const STATUS_COLORS: Record<string, string> = { open: COLORS.success, filled: COLORS.warning, cancelled: '#E74C3C', closed: '#E74C3C', completed: COLORS.textSecondary };
 
-export default function ContractorDashboard() {
+export default function ContractorHome() {
+  const { company, isLoading } = useCompany();
+  if (isLoading) return <View style={styles.container} />;
+  return company ? <CompanyDashboard /> : <ContractorDashboard />;
+}
+
+function ContractorDashboard() {
   const { data: profile } = useQuery<ContractorProfile>({
     queryKey: ['contractor-me'],
     queryFn: () => getContractorMe().then(r => r.data),

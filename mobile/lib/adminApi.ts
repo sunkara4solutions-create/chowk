@@ -31,3 +31,8 @@ export const listAllWorkers = () => adminApi.get('/admin/workers');
 export const listAllJobs = () => adminApi.get('/admin/jobs');
 
 export const listAllContractors = () => adminApi.get('/admin/contractors');
+
+export const listCompanies = () => adminApi.get('/admin/companies');
+
+export const makeCompany = (contractor_id: string, name: string) =>
+  adminApi.post(`/admin/contractors/${contractor_id}/company`, { name });

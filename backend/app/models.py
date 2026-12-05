@@ -272,3 +272,106 @@ class OtpCode(Base):
     expires_at = Column(DateTime, nullable=False)
     used = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+# ── Company shift staffing (e.g. a factory that hires through labour contractors) ──
+
+class Company(Base):
+    """A business that plans daily shifts and sources workers via labour contractors.
+    It logs in through its own Contractor account (owner_contractor_id)."""
+    __tablename__ = "companies"
+
+    company_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    owner_contractor_id = Column(UUID(as_uuid=True), ForeignKey("contractors.contractor_id"), unique=True, nullable=False)
+    name = Column(String(200), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    owner = relationship("Contractor", foreign_keys=[owner_contractor_id])
+
+
+class CompanyContractor(Base):
+    """Labour contractors that supply workers to a company."""
+    __tablename__ = "company_contractors"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    company_id = Column(UUID(as_uuid=True), ForeignKey("companies.company_id"), nullable=False, index=True)
+    contractor_id = Column(UUID(as_uuid=True), ForeignKey("contractors.contractor_id"), nullable=False, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    contractor = relationship("Contractor")
+
+    __table_args__ = (UniqueConstraint("company_id", "contractor_id", name="uq_company_contractor"),)
+
+
+class ShiftDemand(Base):
+    """How many workers a company needs for one shift on one date."""
+    __tablename__ = "shift_demands"
+
+    demand_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    company_id = Column(UUID(as_uuid=True), ForeignKey("companies.company_id"), nullable=False, index=True)
+    shift_date = Column(Date, nullable=False, index=True)
+    shift_name = Column(String(50), nullable=False)
+    start_time = Column(Time, nullable=False)
+    end_time = Column(Time, nullable=False)
+    skill = Column(SAEnum(SkillEnum), nullable=False)
+    required_count = Column(Integer, nullable=False)
+    rate = Column(Integer, nullable=False, default=0)
+    location = Column(String(300), nullable=False)
+    notes = Column(Text, nullable=True)
+    status = Column(String(20), default="open", nullable=False)  # open | cancelled
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    company = relationship("Company")
+    allocations = relationship("ShiftAllocation", back_populates="demand")
+
+
+class ShiftAllocation(Base):
+    """Share of a shift demand given to one labour contractor; backed by a normal Job
+    so the contractor fills it with the existing applications flow."""
+    __tablename__ = "shift_allocations"
+
+    allocation_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    demand_id = Column(UUID(as_uuid=True), ForeignKey("shift_demands.demand_id"), nullable=False, index=True)
+    contractor_id = Column(UUID(as_uuid=True), ForeignKey("contractors.contractor_id"), nullable=False, index=True)
+    job_id = Column(UUID(as_uuid=True), ForeignKey("jobs.job_id"), nullable=False, unique=True)
+    count = Column(Integer, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    demand = relationship("ShiftDemand", back_populates="allocations")
+    contractor = relationship("Contractor")
+    job = relationship("Job")
+
+    __table_args__ = (UniqueConstraint("demand_id", "contractor_id", name="uq_demand_contractor"),)
+
+
+class ContractorWorker(Base):
+    """A labour contractor's own crew — workers may not have the app (printed QR card)."""
+    __tablename__ = "contractor_workers"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    contractor_id = Column(UUID(as_uuid=True), ForeignKey("contractors.contractor_id"), nullable=False, index=True)
+    worker_id = Column(UUID(as_uuid=True), ForeignKey("workers.worker_id"), nullable=False, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    worker = relationship("Worker")
+
+    __table_args__ = (UniqueConstraint("contractor_id", "worker_id", name="uq_contractor_worker"),)
+
+
+class Attendance(Base):
+    """One gate check-in (and later check-out) of a worker at a company."""
+    __tablename__ = "attendance"
+
+    attendance_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    company_id = Column(UUID(as_uuid=True), ForeignKey("companies.company_id"), nullable=False, index=True)
+    worker_id = Column(UUID(as_uuid=True), ForeignKey("workers.worker_id"), nullable=False, index=True)
+    demand_id = Column(UUID(as_uuid=True), ForeignKey("shift_demands.demand_id"), nullable=True, index=True)
+    contractor_id = Column(UUID(as_uuid=True), ForeignKey("contractors.contractor_id"), nullable=True)
+    shift_date = Column(Date, nullable=False, index=True)
+    check_in_at = Column(DateTime, nullable=False)
+    check_out_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    worker = relationship("Worker")
+    demand = relationship("ShiftDemand")
+    contractor = relationship("Contractor")

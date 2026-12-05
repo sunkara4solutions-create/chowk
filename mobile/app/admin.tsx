@@ -6,7 +6,7 @@ import {
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { adminLogin, getAdminStats, listAllWorkers, listAllJobs, listAllContractors } from '../lib/adminApi';
+import { adminLogin, getAdminStats, listAllWorkers, listAllJobs, listAllContractors, listCompanies, makeCompany } from '../lib/adminApi';
 import { getAdminToken, saveAdminToken, removeAdminToken } from '../lib/storage';
 import { COLORS, SKILL_LABELS } from '../lib/config';
 
@@ -64,6 +64,7 @@ export default function AdminScreen() {
   const [workers, setWorkers] = useState<AdminWorker[]>([]);
   const [jobs, setJobs] = useState<AdminJob[]>([]);
   const [contractors, setContractors] = useState<AdminContractor[]>([]);
+  const [companyOwners, setCompanyOwners] = useState<Record<string, string>>({});
 
   useEffect(() => {
     (async () => {
@@ -79,12 +80,16 @@ export default function AdminScreen() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [statsRes, workersRes, jobsRes, contractorsRes] = await Promise.all([
+      const [statsRes, workersRes, jobsRes, contractorsRes, companiesRes] = await Promise.all([
         getAdminStats(),
         listAllWorkers(),
         listAllJobs(),
         listAllContractors(),
+        listCompanies(),
       ]);
+      setCompanyOwners(Object.fromEntries(
+        companiesRes.data.map((c: { owner_contractor_id: string; name: string }) => [c.owner_contractor_id, c.name]),
+      ));
       setStats(statsRes.data);
       setWorkers(workersRes.data);
       setJobs(jobsRes.data);
@@ -251,15 +256,42 @@ export default function AdminScreen() {
                 })}
               </View>
 
-              <Text style={styles.sectionTitle}>CONTRACTORS ({contractors.length})</Text>
+              <Text style={styles.sectionTitle}>CONTRACTORS ({contractors.length}) · long-press to make company</Text>
               <View style={styles.card}>
                 {contractors.slice(0, 30).map(c => (
-                  <View key={c.contractor_id} style={styles.row}>
-                    <Text style={styles.rowTitle}>{c.name}</Text>
+                  <TouchableOpacity
+                    key={c.contractor_id}
+                    style={styles.row}
+                    onLongPress={() => {
+                      if (companyOwners[c.contractor_id]) return;
+                      const name = c.company_name || c.name;
+                      Alert.alert(
+                        'Make company account?',
+                        `"${name}" will plan shifts for its labour contractors and scan gate attendance.`,
+                        [
+                          { text: 'Cancel', style: 'cancel' },
+                          {
+                            text: 'Make company',
+                            onPress: async () => {
+                              try {
+                                await makeCompany(c.contractor_id, name);
+                                await loadData();
+                              } catch (e: any) {
+                                Alert.alert('Error', e.response?.data?.detail ?? 'Failed');
+                              }
+                            },
+                          },
+                        ],
+                      );
+                    }}
+                  >
+                    <Text style={styles.rowTitle}>
+                      {c.name}{companyOwners[c.contractor_id] ? `  🏭 ${companyOwners[c.contractor_id]}` : ''}
+                    </Text>
                     <Text style={styles.rowSub}>
                       {[c.company_name, c.city, c.phone].filter(Boolean).join(' • ')}
                     </Text>
-                  </View>
+                  </TouchableOpacity>
                 ))}
               </View>
             </>

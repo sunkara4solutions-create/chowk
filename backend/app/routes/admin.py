@@ -81,3 +81,34 @@ def deactivate_worker(worker_id: str, db: Session = Depends(get_db), admin: Admi
     w.is_active = False
     db.commit()
     return {"message": "Worker deactivated"}
+
+
+class CompanyCreate(BaseModel):
+    name: str
+
+
+@router.get("/companies")
+def list_companies(db: Session = Depends(get_db), admin: Admin = Depends(get_current_admin)):
+    from app.models import Company
+    return [
+        {"company_id": str(c.company_id), "name": c.name, "owner_contractor_id": str(c.owner_contractor_id)}
+        for c in db.query(Company).all()
+    ]
+
+
+@router.post("/contractors/{contractor_id}/company")
+def make_company(contractor_id: str, body: CompanyCreate, db: Session = Depends(get_db),
+                 admin: Admin = Depends(get_current_admin)):
+    """Turns a contractor login into a company account (plans shifts, scans attendance)."""
+    from app.models import Company
+    c = db.query(Contractor).filter(Contractor.contractor_id == contractor_id).first()
+    if not c:
+        raise HTTPException(status_code=404, detail="Contractor not found")
+    company = db.query(Company).filter(Company.owner_contractor_id == c.contractor_id).first()
+    if company:
+        company.name = body.name.strip()
+    else:
+        company = Company(owner_contractor_id=c.contractor_id, name=body.name.strip())
+        db.add(company)
+    db.commit()
+    return {"company_id": str(company.company_id), "name": company.name}

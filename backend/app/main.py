@@ -81,7 +81,7 @@ def privacy_policy():
 <h1>Privacy Policy</h1>
 <p class="updated">Last updated: August 2026</p>
 
-<p>Chowk ("we", "our", "the app") is a labour marketplace connecting daily-wage workers with contractors in Andhra Pradesh, India. This policy explains what data we collect, how we use it, and your rights.</p>
+<p>Chowk ("we", "our", "the app") is a labour marketplace connecting daily-wage workers with contractors in India. This policy explains what data we collect, how we use it, and your rights.</p>
 
 <h2>1. Data We Collect</h2>
 <ul>
@@ -117,7 +117,7 @@ def privacy_policy():
 <p>You can request deletion of your Chowk account and all associated data in either of these ways:</p>
 <ul>
   <li><strong>In the app:</strong> open Chowk → Profile → Delete Account.</li>
-  <li><strong>Without the app:</strong> email <a href="mailto:balamurali999cl@gmail.com?subject=Chowk%20account%20deletion">balamurali999cl@gmail.com</a> with the subject "Chowk account deletion" and your registered phone number.</li>
+  <li><strong>Without the app:</strong> email <a href="mailto:sunkara4solutions@gmail.com?subject=Chowk%20account%20deletion">sunkara4solutions@gmail.com</a> with the subject "Chowk account deletion" and your registered phone number.</li>
 </ul>
 <p>We delete your profile, phone number, location, job history and notifications within 7 days of a request. We do not retain any of this data after deletion.</p>
 
@@ -126,7 +126,7 @@ def privacy_policy():
   <li>Access or correct your data via the Profile screen.</li>
   <li>Delete your account in-app (Profile → Delete Account).</li>
   <li>Opt out of WhatsApp alerts by sending STOP to our WhatsApp number.</li>
-  <li>Contact us at <a href="mailto:balamurali999cl@gmail.com">balamurali999cl@gmail.com</a> for any data requests.</li>
+  <li>Contact us at <a href="mailto:sunkara4solutions@gmail.com">sunkara4solutions@gmail.com</a> for any data requests.</li>
 </ul>
 
 <h2>6. Security</h2>
@@ -139,7 +139,7 @@ def privacy_policy():
 <p>We may update this policy. Continued use of the app after changes constitutes acceptance.</p>
 
 <hr>
-<p>For questions: <a href="mailto:balamurali999cl@gmail.com">balamurali999cl@gmail.com</a><br>
-Chowk · Andhra Pradesh, India</p>
+<p>For questions: <a href="mailto:sunkara4solutions@gmail.com">sunkara4solutions@gmail.com</a><br>
+Chowk · India</p>
 </body>
 </html>"""
